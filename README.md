@@ -1,3 +1,26 @@
+<!-- cover-section:start -->
+<p align="center"><img src="docs/cover.png" alt="نظام إدارة الطلاب — Arabic Student Management" width="100%"></p>
+
+## نظام إدارة الطلاب — Arabic Student Management
+
+نظام إدارة طلاب وصفوف عربي RTL يعمل دون إنترنت.
+
+### المشكلة
+مدارس تدير الحضور والدرجات والرسوم بسجلات ورقية متعبة وبطيئة.
+
+### الحل
+طلاب وصفوف وأولياء أمور، حضور يومي بنسبة لكل طالب، درجات مرجّحة ومعدل مئوي، ترتيب أوائل، رسوم ودفعات جزئية، تقرير صف بضغطة.
+
+### أمثلة ومميزات
+- الأول ٩٦٪، نسبة حضور الصف، رسوم متبقية لكل طالب.
+
+**التقنيات:** Python قياسي + SQLite، JSON API، واجهة عربية.
+
+> Arabic RTL student & class management: students, classes, parents, daily attendance with percentages, weighted grades, class ranking, fees and partial payments, one-click class report.
+
+---
+<!-- cover-section:end -->
+
 # نظام إدارة طلاب عربي | Arabic Student Management System
 
 نظام إدارة طلاب وصفوف عربي RTL في ملف Python واحد، بلا أي مكتبات
