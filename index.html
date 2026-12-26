@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نظام إدارة الطلاب — نموذج حي</title>
+<meta name="description" content="نموذج حي تفاعلي: طلاب وصفوف وحضور يومي ودرجات مرجّحة وترتيب أوائل ورسوم ودفعات جزئية وتقرير صف.">
+<style>
+:root{--ink:#17352e;--teal:#0f766e;--teal2:#115e59;--paper:#f7f5ee;--card:#fffdf7;--line:#ddd6c4;--amber:#b45309;--amberbg:#fef3c7;--rose:#be123c;--rosebg:#ffe4e6;--sky:#0369a1;--skybg:#e0f2fe;--violet:#6d28d9;--violetbg:#ede9fe}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--paper);color:var(--ink)}
+header{background:linear-gradient(135deg,var(--teal2),var(--teal));color:#fff;padding:28px 18px 20px;text-align:center}
+header h1{margin:0 0 6px;font-size:clamp(22px,5vw,34px)}header p{margin:0;opacity:.92}
+.badge{display:inline-block;margin-top:10px;background:#ffffff2b;border:1px solid #ffffff66;border-radius:999px;padding:3px 12px;font-size:13px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:14px 14px 4px;max-width:980px;margin:auto}
+nav button{flex:1 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 14px;font-size:15px;cursor:pointer}
+nav button.on{background:var(--teal);color:#fff;border-color:var(--teal);font-weight:700}
+main{max-width:980px;margin:auto;padding:14px}
+section{display:none;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+section.on{display:block}h2{margin:0 0 12px;font-size:19px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.stat{border-radius:12px;padding:12px;text-align:center}.stat b{display:block;font-size:22px}
+.s1{background:var(--skybg);color:var(--sky)}.s2{background:var(--violetbg);color:var(--violet)}.s3{background:var(--amberbg);color:var(--amber)}.s4{background:var(--rosebg);color:var(--rose)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
+form{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}input,select{flex:1 1 130px;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:#fff}
+button.act{background:var(--teal);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-size:15px;cursor:pointer}
+button.mini{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 12px;cursor:pointer;font-size:13px}
+button.mini.yes{background:#dcfce7;border-color:#86efac}button.mini.no{background:var(--rosebg);border-color:#fda4af}
+.msg{margin-top:10px;font-size:14px;min-height:20px}.err{color:var(--rose)}.ok{color:var(--teal2)}
+footer{text-align:center;padding:22px 14px 34px;font-size:14px}
+footer a{display:inline-block;background:#25d366;color:#06351c;font-weight:700;text-decoration:none;border-radius:999px;padding:11px 22px;margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+<h1>نظام إدارة الطلاب والصفوف</h1>
+<p>حضور يومي، درجات مرجّحة، ترتيب أوائل، ورسوم بدفعات جزئية — في مكان واحد</p>
+<span class="badge">نموذج حي للتجربة — البيانات نموذجية وتُحفظ في متصفحك فقط</span>
+</header>
+<nav id="tabs">
+<button data-t="students" class="on">الطلاب</button><button data-t="attend">حضور اليوم</button>
+<button data-t="grades">الدرجات والأوائل</button><button data-t="fees">الرسوم</button><button data-t="report">تقرير الصف</button>
+</nav>
+<main>
+<section id="students" class="on"><h2>طلاب الصف</h2><div class="stats" id="stStats"></div>
+<table><thead><tr><th>الطالب</th><th>الصف</th><th>ولي الأمر</th><th>نسبة الحضور</th><th>المعدل</th></tr></thead><tbody id="stBody"></tbody></table>
+<form id="addStudent"><input name="name" placeholder="اسم الطالب الجديد" required><input name="cls" placeholder="الصف" value="أول ثانوي — أ" required>
+<input name="phone" placeholder="رقم ولي الأمر" inputmode="tel"><button class="act">إضافة طالب</button></form><p class="msg" id="stMsg"></p></section>
+
+<section id="attend"><h2>حضور اليوم — <span id="today"></span></h2>
+<table><thead><tr><th>الطالب</th><th>الحالة</th><th>تسجيل</th></tr></thead><tbody id="atBody"></tbody></table>
+<p class="msg" id="atMsg"></p></section>
+
+<section id="grades"><h2>الدرجات والترتيب</h2>
+<table><thead><tr><th>#</th><th>الطالب</th><th>المعدل المرجّح</th><th>نسبة الحضور</th></tr></thead><tbody id="rankBody"></tbody></table>
+<form id="addGrade"><select name="sid" id="gradeSid"></select><input name="subject" placeholder="المادة" required>
+<input name="score" type="number" min="0" step="any" placeholder="الدرجة" required><input name="max" type="number" min="1" step="any" placeholder="من" value="100" required>
+<input name="weight" type="number" min="0.1" step="any" placeholder="الوزن" value="1" required><button class="act">إضافة درجة</button></form>
+<p class="msg" id="grMsg"></p></section>
+
+<section id="fees"><h2>الرسوم والدفعات</h2>
+<table><thead><tr><th>الطالب</th><th>المستحق</th><th>المدفوع</th><th>المتبقي</th></tr></thead><tbody id="feeBody"></tbody></table>
+<form id="payFee"><select name="sid" id="feeSid"></select><input name="amount" type="number" min="1" step="any" placeholder="مبلغ الدفعة" required>
+<button class="act">تسجيل دفعة</button></form><p class="msg" id="feeMsg"></p></section>
+
+<section id="report"><h2>تقرير الصف بضغطة</h2><div class="stats" id="repStats"></div><p id="repText"></p></section>
+</main>
+<footer>هذا نموذج عرض واحد من نظام يُبنى بهوية مدرستك أو معهدك، مع توسعات عند الطلب: بوابة ولي أمر، إشعارات واتساب للغياب والنتائج، شهادات PDF.<br>
+<a href="https://wa.me/967771796368?text=%D8%A3%D8%B1%D9%8A%D8%AF%20%D9%86%D8%B8%D8%A7%D9%85%20%D8%A5%D8%AF%D8%A7%D8%B1%D8%A9%20%D8%B7%D9%84%D8%A7%D8%A8%20%D9%84%D9%85%D8%B9%D9%87%D8%AF%D9%8A" target="_blank" rel="noopener">اطلب نظاماً مشابهاً عبر واتساب</a></footer>
+<script>
+"use strict";
+const KEY="student-demo-v1";
+const seed={students:[
+{id:1,name:"أحمد سامي",cls:"أول ثانوي — أ",phone:"77xxxxxx1"},{id:2,name:"سارة خالد",cls:"أول ثانوي — أ",phone:"77xxxxxx2"},
+{id:3,name:"يوسف عمر",cls:"أول ثانوي — أ",phone:"77xxxxxx3"},{id:4,name:"نور الهدى",cls:"أول ثانوي — أ",phone:"77xxxxxx4"},
+{id:5,name:"كريم نبيل",cls:"أول ثانوي — أ",phone:"77xxxxxx5"}],
+attendance:{1:[1,1,1,1,0],2:[1,1,1,1,1],3:[1,0,1,1,1],4:[1,1,0,1,1],5:[1,1,1,0,1]},
+grades:{1:[{s:92,m:100,w:2},{s:18,m:20,w:1}],2:[{s:97,m:100,w:2},{s:20,m:20,w:1}],3:[{s:84,m:100,w:2},{s:15,m:20,w:1}],
+4:[{s:90,m:100,w:2},{s:17,m:20,w:1}],5:[{s:76,m:100,w:2},{s:14,m:20,w:1}]},
+fees:{1:{due:300,paid:300},2:{due:300,paid:200},3:{due:300,paid:100},4:{due:300,paid:300},5:{due:300,paid:0}},today:{}};
+let db;try{db=JSON.parse(localStorage.getItem(KEY))||structuredClone(seed)}catch(e){db=structuredClone(seed)}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+const $=id=>document.getElementById(id);
+const attPct=id=>{const a=(db.attendance[id]||[]).concat(db.today[id]===undefined?[]:[db.today[id]]);
+ return a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length*100):null};
+const avg=id=>{const g=db.grades[id]||[];if(!g.length)return null;
+ const num=g.reduce((x,e)=>x+(e.s/e.m)*e.w,0),den=g.reduce((x,e)=>x+e.w,0);return Math.round(num/den*1000)/10};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function render(){
+ const ranked=[...db.students].sort((a,b)=>(avg(b.id)??-1)-(avg(a.id)??-1));
+ const remaining=db.students.reduce((x,s)=>x+((db.fees[s.id]?.due||0)-(db.fees[s.id]?.paid||0)),0);
+ const presentToday=Object.values(db.today).filter(v=>v===1).length;
+ $("stStats").innerHTML=`<div class="stat s1"><b>${db.students.length}</b>طالب</div>
+ <div class="stat s2"><b>${ranked[0]?esc(ranked[0].name):"—"}</b>الأول (${ranked[0]?avg(ranked[0].id):"—"}٪)</div>
+ <div class="stat s3"><b>${presentToday}/${db.students.length}</b>حاضر اليوم</div>
+ <div class="stat s4"><b>${remaining}</b>رسوم متبقية</div>`;
+ $("stBody").innerHTML=db.students.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.cls)}</td><td dir="ltr">${esc(s.phone||"—")}</td>
+ <td>${attPct(s.id)??"—"}٪</td><td>${avg(s.id)??"—"}٪</td></tr>`).join("");
+ $("atBody").innerHTML=db.students.map(s=>{const v=db.today[s.id];
+  return `<tr><td>${esc(s.name)}</td><td>${v===undefined?"لم يُسجَّل":v?"حاضر ✓":"غائب ✗"}</td>
+  <td><button class="mini yes" data-att="${s.id}:1">حاضر</button> <button class="mini no" data-att="${s.id}:0">غائب</button></td></tr>`}).join("");
+ $("rankBody").innerHTML=ranked.map((s,i)=>`<tr><td>${i+1}</td><td>${esc(s.name)}</td><td>${avg(s.id)??"—"}٪</td><td>${attPct(s.id)??"—"}٪</td></tr>`).join("");
+ $("feeBody").innerHTML=db.students.map(s=>{const f=db.fees[s.id]||{due:0,paid:0};
+  return `<tr><td>${esc(s.name)}</td><td>${f.due}</td><td>${f.paid}</td><td><b>${f.due-f.paid}</b></td></tr>`}).join("");
+ const opts=db.students.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join("");
+ $("gradeSid").innerHTML=opts;$("feeSid").innerHTML=opts;
+ const avgs=db.students.map(s=>avg(s.id)).filter(v=>v!==null);
+ const classAvg=avgs.length?Math.round(avgs.reduce((x,y)=>x+y,0)/avgs.length*10)/10:null;
+ const atts=db.students.map(s=>attPct(s.id)).filter(v=>v!==null);
+ const classAtt=atts.length?Math.round(atts.reduce((x,y)=>x+y,0)/atts.length):null;
+ $("repStats").innerHTML=`<div class="stat s1"><b>${classAvg??"—"}٪</b>معدل الصف العام</div>
+ <div class="stat s2"><b>${classAtt??"—"}٪</b>نسبة حضور الصف</div>
+ <div class="stat s3"><b>${ranked[0]?esc(ranked[0].name):"—"}</b>الأول على الصف</div>
+ <div class="stat s4"><b>${remaining}</b>إجمالي الرسوم المتبقية</div>`;
+ $("repText").textContent=`صف من ${db.students.length} طالباً بمعدل عام ${classAvg??"—"}٪ وحضور ${classAtt??"—"}٪. `+
+  (remaining>0?`ما زال ${remaining} من الرسوم غير مسدد — تابع من تبويب الرسوم.`:"كل الرسوم مسددة بالكامل ✓");
+}
+$("today").textContent=new Date().toLocaleDateString("ar",{weekday:"long",day:"numeric",month:"long"});
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(!b)return;
+ document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));
+ document.querySelectorAll("main section").forEach(x=>x.classList.toggle("on",x.id===b.dataset.t));});
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-att]");if(!b)return;
+ const[id,v]=b.dataset.att.split(":");db.today[id]=+v;save();render();
+ $("atMsg").textContent="سُجّل حضور اليوم وتحدّثت نسبة الحضور فوراً.";$("atMsg").className="msg ok";});
+$("addStudent").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.target);
+ const id=Math.max(0,...db.students.map(s=>s.id))+1;
+ db.students.push({id,name:f.get("name").trim(),cls:f.get("cls").trim(),phone:f.get("phone").trim()});
+ db.attendance[id]=[];db.grades[id]=[];db.fees[id]={due:300,paid:0};save();render();e.target.reset();
+ $("stMsg").textContent="أُضيف الطالب — جرّب تسجيل حضوره من تبويب الحضور.";$("stMsg").className="msg ok";});
+$("addGrade").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.target);
+ const id=f.get("sid"),s=+f.get("score"),m=+f.get("max"),w=+f.get("weight");
+ if(s>m){$("grMsg").textContent="الدرجة أكبر من الحد الأقصى — صحّحها أولاً.";$("grMsg").className="msg err";return}
+ (db.grades[id]=db.grades[id]||[]).push({s,m,w});save();render();
+ $("grMsg").textContent=`أُضيفت درجة ${f.get("subject")} وتحدّث المعدل المرجّح والترتيب.`;$("grMsg").className="msg ok";});
+$("payFee").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.target);
+ const id=f.get("sid"),amt=+f.get("amount"),fee=db.fees[id]||(db.fees[id]={due:0,paid:0});
+ if(amt>fee.due-fee.paid){$("feeMsg").textContent=`الدفعة أكبر من المتبقي (${fee.due-fee.paid}) — النظام يمنع تجاوز المستحق.`;$("feeMsg").className="msg err";return}
+ fee.paid+=amt;save();render();
+ $("feeMsg").textContent=fee.due-fee.paid===0?"سُدّدت الرسوم بالكامل ✓":`سُجّلت الدفعة، المتبقي الآن ${fee.due-fee.paid}.`;
+ $("feeMsg").className="msg ok";});
+render();
+</script>
+</body>
+</html>
