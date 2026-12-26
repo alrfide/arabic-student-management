@@ -57,8 +57,8 @@ footer a{display:inline-block;background:#25d366;color:#06351c;font-weight:700;t
 <main id="main-content">
 <section id="students" class="on"><h2>طلاب الصف</h2><div class="stats" id="stStats"></div>
 <table><thead><tr><th>الطالب</th><th>الصف</th><th>ولي الأمر</th><th>نسبة الحضور</th><th>المعدل</th></tr></thead><tbody id="stBody"></tbody></table>
-<form id="addStudent"><input name="name" placeholder="اسم الطالب الجديد" required><input name="cls" placeholder="الصف" value="أول ثانوي — أ" required>
-<input name="phone" placeholder="رقم ولي الأمر" inputmode="tel"><button class="act">إضافة طالب</button></form><p class="msg" id="stMsg"></p></section>
+<form id="addStudent"><input name="name" placeholder="اسم الطالب الجديد" required aria-label="اسم الطالب الجديد"><input name="cls" placeholder="الصف" value="أول ثانوي — أ" required aria-label="الصف">
+<input name="phone" placeholder="رقم ولي الأمر" inputmode="tel" aria-label="رقم ولي الأمر"><button class="act">إضافة طالب</button></form><p class="msg" id="stMsg"></p></section>
 
 <section id="attend"><h2>حضور اليوم — <span id="today"></span></h2>
 <table><thead><tr><th>الطالب</th><th>الحالة</th><th>تسجيل</th></tr></thead><tbody id="atBody"></tbody></table>
@@ -66,14 +66,14 @@ footer a{display:inline-block;background:#25d366;color:#06351c;font-weight:700;t
 
 <section id="grades"><h2>الدرجات والترتيب</h2>
 <table><thead><tr><th>#</th><th>الطالب</th><th>المعدل المرجّح</th><th>نسبة الحضور</th></tr></thead><tbody id="rankBody"></tbody></table>
-<form id="addGrade"><select name="sid" id="gradeSid"></select><input name="subject" placeholder="المادة" required>
-<input name="score" type="number" min="0" step="any" placeholder="الدرجة" required><input name="max" type="number" min="1" step="any" placeholder="من" value="100" required>
-<input name="weight" type="number" min="0.1" step="any" placeholder="الوزن" value="1" required><button class="act">إضافة درجة</button></form>
+<form id="addGrade"><select name="sid" id="gradeSid"></select><input name="subject" placeholder="المادة" required aria-label="المادة">
+<input name="score" type="number" min="0" step="any" placeholder="الدرجة" required aria-label="الدرجة"><input name="max" type="number" min="1" step="any" placeholder="من" value="100" required aria-label="من">
+<input name="weight" type="number" min="0.1" step="any" placeholder="الوزن" value="1" required aria-label="الوزن"><button class="act">إضافة درجة</button></form>
 <p class="msg" id="grMsg"></p></section>
 
 <section id="fees"><h2>الرسوم والدفعات</h2>
 <table><thead><tr><th>الطالب</th><th>المستحق</th><th>المدفوع</th><th>المتبقي</th></tr></thead><tbody id="feeBody"></tbody></table>
-<form id="payFee"><select name="sid" id="feeSid"></select><input name="amount" type="number" min="1" step="any" placeholder="مبلغ الدفعة" required>
+<form id="payFee"><select name="sid" id="feeSid"></select><input name="amount" type="number" min="1" step="any" placeholder="مبلغ الدفعة" required aria-label="مبلغ الدفعة">
 <button class="act">تسجيل دفعة</button></form><p class="msg" id="feeMsg"></p></section>
 
 <section id="report"><h2>تقرير الصف بضغطة</h2><div class="stats" id="repStats"></div><p id="repText"></p></section>
